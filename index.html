@@ -358,10 +358,11 @@
     accent-color: #fbbf24;
   }
 
+  /* Upozornění / body na vlastních řádcích */
   .caution-box {
     background: rgba(245, 158, 11, 0.1);
     border-left: 3px solid var(--warning);
-    padding: 9px 11px;
+    padding: 9px 12px;
     border-radius: 8px;
     font-size: 13.5px;
     color: #fde68a;
@@ -371,10 +372,44 @@
     font-weight: 700;
     color: var(--warning);
     display: block;
-    margin-bottom: 2px;
+    margin-bottom: 4px;
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+  }
+
+  .caution-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    white-space: pre-line;
+  }
+
+  .caution-line {
+    display: block;
+    white-space: pre-line;
+    word-break: break-word;
+  }
+
+  .caution-preview {
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px dashed rgba(245, 158, 11, 0.45);
+    font-size: 13px;
+    color: #fde68a;
+  }
+
+  .caution-preview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
   }
 
   .weight-bar {
@@ -880,7 +915,7 @@ const DEFAULT_DATA = {
       sets: 3,
       reps: 10,
       weight: 30,
-      caution: "Nezvedat ramena k uším, v horní poloze nepropínat lokty úplně na doraz.",
+      caution: "- Nezvedat ramena k uším\n- V horní poloze nepropínat lokty úplně na doraz",
       noWristStrain: false,
       noLowerBackStrain: false,
       photo: "",
@@ -896,7 +931,7 @@ const DEFAULT_DATA = {
       sets: 3,
       reps: 12,
       weight: 35,
-      caution: "Osa kolene v rovině čepu stroje, pohyb kontrolovat i při spouštění dolů.",
+      caution: "- Osa kolene v rovině čepu stroje\n- Pohyb kontrolovat i při spouštění dolů",
       noWristStrain: true,
       noLowerBackStrain: false,
       photo: "",
@@ -912,7 +947,7 @@ const DEFAULT_DATA = {
       sets: 3,
       reps: 10,
       weight: 32.5,
-      caution: "Tahat lokty dolů a lehce dozadu, neprohýbat bedra.",
+      caution: "- Tahat lokty dolů a lehce dozadu\n- Neprohýbat bedra",
       noWristStrain: false,
       noLowerBackStrain: true,
       photo: "",
@@ -928,7 +963,7 @@ const DEFAULT_DATA = {
       sets: 3,
       reps: 15,
       weight: 25,
-      caution: "Pohyb vychází z břicha, netahat krkem ani hlavou.",
+      caution: "- Pohyb vychází z břicha\n- Netahat krkem ani hlavou",
       noWristStrain: true,
       noLowerBackStrain: false,
       photo: "",
@@ -944,6 +979,60 @@ function cloneDefaults() {
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
+/**
+ * Rozdělí text upozornění na jednotlivé body (každý začíná "- ").
+ * Podporuje nové řádky i pomlčky (-, –, —) napsané na jednom řádku.
+ */
+function parseCautionLines(rawText) {
+  const normalized = String(rawText || "")
+    .replace(/\r\n?/g, "\n")
+    .trim();
+  if (!normalized) return [];
+
+  // Rozdělí na řádky a pokud je některý řádek slepený z více bodů s pomlčkou,
+  // rozdělí ho na hranici mezery + pomlčky (-, –, —) + nepovinné mezery.
+  const rawLines = normalized.split("\n");
+  const items = [];
+
+  for (const line of rawLines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+
+    // Rozdělení více bodů na jednom řádku, např. "- bod 1 - bod 2" nebo "bod 1 – bod 2"
+    const splitParts = trimmed.split(/(?:^|\s+)[-–—]+\s*/g).filter(Boolean);
+
+    if (splitParts.length > 1) {
+      for (const part of splitParts) {
+        const clean = part.replace(/^[-–—•*]+\s*/, "").trim();
+        if (clean) items.push(clean);
+      }
+    } else {
+      const clean = trimmed.replace(/^[-–—•*]+\s*/, "").trim();
+      if (clean) items.push(clean);
+    }
+  }
+
+  return items;
+}
+
+function formatCautionText(rawText) {
+  const lines = parseCautionLines(rawText);
+  return lines.map(line => `- ${line}`).join("\n");
+}
+
+function renderCautionBlock(rawText, labelText = "Na co si dávat pozor") {
+  const lines = parseCautionLines(rawText);
+  if (!lines.length) return "";
+  return `
+    <div class="caution-box">
+      <span class="caution-label">${escapeHtml(labelText)}</span>
+      <div class="caution-lines">
+        ${lines.map(line => `<span class="caution-line">- ${escapeHtml(line)}</span>`).join("")}
+      </div>
+    </div>
+  `;
+}
+
 function normalizeMachine(m) {
   let ids = [];
   if (Array.isArray(m?.muscleIds) && m.muscleIds.length) {
@@ -953,6 +1042,7 @@ function normalizeMachine(m) {
   } else {
     ids = ["chest"];
   }
+  const cautionLines = parseCautionLines(m?.caution || "");
   return {
     id: m?.id || "m-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
     nameCs: String(m?.nameCs || "Stroj"),
@@ -962,7 +1052,7 @@ function normalizeMachine(m) {
     sets: Math.max(1, Math.round(Number(m?.sets) || 3)),
     reps: Math.max(1, Math.round(Number(m?.reps) || 10)),
     weight: Math.max(0, Number(m?.weight) || 0),
-    caution: String(m?.caution || ""),
+    caution: cautionLines.length ? cautionLines.map(l => `- ${l}`).join("\n") : "",
     noWristStrain: Boolean(m?.noWristStrain),
     noLowerBackStrain: Boolean(m?.noLowerBackStrain),
     photo: String(m?.photo || ""),
@@ -1257,7 +1347,14 @@ function openMachineForm(machineId = null, presetMuscleId = null) {
       </div>
       <div class="field">
         <label>Na co si dávat pozor (technika, bezpečnost)</label>
-        <textarea id="fCaution" rows="3" placeholder="např. Držet záda opřená, nepropínat kolena...">${escapeHtml(m.caution || "")}</textarea>
+        <textarea id="fCaution" rows="4" placeholder="- Držet záda opřená&#10;- Nepropínat kolena na doraz">${escapeHtml(m.caution || "")}</textarea>
+        <div class="caution-preview" id="cautionPreviewBox">
+          <div class="caution-preview-head">
+            <span>Náhled bodů na vlastních řádcích</span>
+            <button type="button" class="btn sm" id="splitCautionBtn">Rozdělit body na řádky</button>
+          </div>
+          <div class="caution-lines" id="cautionPreviewLines"></div>
+        </div>
       </div>
       <div class="field">
         <label>Šetrnost ke kloubům</label>
@@ -1300,6 +1397,29 @@ function openMachineForm(machineId = null, presetMuscleId = null) {
       </div>
     </form>
   `);
+
+  const cautionTextarea = document.getElementById("fCaution");
+  const cautionPreviewLines = document.getElementById("cautionPreviewLines");
+
+  function refreshCautionPreview() {
+    const lines = parseCautionLines(cautionTextarea.value);
+    if (!lines.length) {
+      cautionPreviewLines.innerHTML = `<span style="color:var(--muted);">Zatím bez bodů.</span>`;
+      return;
+    }
+    cautionPreviewLines.innerHTML = lines
+      .map(line => `<span class="caution-line">- ${escapeHtml(line)}</span>`)
+      .join("");
+  }
+
+  cautionTextarea.addEventListener("input", refreshCautionPreview);
+  document.getElementById("splitCautionBtn").addEventListener("click", () => {
+    const formatted = formatCautionText(cautionTextarea.value);
+    cautionTextarea.value = formatted;
+    refreshCautionPreview();
+    showToast("Body rozděleny na řádky");
+  });
+  refreshCautionPreview();
 
   document.querySelectorAll(".f-muscle-chk, #fNoWrist, #fNoLowerBack").forEach(chk => {
     chk.addEventListener("change", () => {
@@ -1391,7 +1511,7 @@ function openMachineForm(machineId = null, presetMuscleId = null) {
       sets: Math.max(1, Math.round(Number(document.getElementById("fSets").value) || 3)),
       reps: Math.max(1, Math.round(Number(document.getElementById("fReps").value) || 10)),
       weight: Math.max(0, Number(document.getElementById("fWeight").value) || 0),
-      caution: document.getElementById("fCaution").value.trim(),
+      caution: formatCautionText(cautionTextarea.value),
       noWristStrain: Boolean(document.getElementById("fNoWrist")?.checked),
       noLowerBackStrain: Boolean(document.getElementById("fNoLowerBack")?.checked),
       photo: currentPhoto,
@@ -1435,7 +1555,7 @@ function openMachineDetail(id) {
         <button class="step-btn plus" onclick="changeMachineWeight('${m.id}', state.stepKg); openMachineDetail('${m.id}');">+</button>
       </div>
     </div>
-    ${m.caution ? `<div class="caution-box" style="margin-bottom:14px;"><span class="caution-label">Na co si dát pozor</span>${escapeHtml(m.caution)}</div>` : ""}
+    ${m.caution ? `<div style="margin-bottom:14px;">${renderCautionBlock(m.caution, "Na co si dát pozor")}</div>` : ""}
     <div class="card-actions">
       <button class="btn" onclick="closeModal()">Zavřít</button>
       <button class="btn primary" onclick="closeModal(); openMachineForm('${m.id}')">Upravit stroj</button>
@@ -1633,12 +1753,7 @@ function renderMachinesTab() {
             </div>
           </div>
 
-          ${m.caution ? `
-            <div class="caution-box">
-              <span class="caution-label">Na co si dávat pozor</span>
-              ${escapeHtml(m.caution)}
-            </div>
-          ` : ""}
+          ${renderCautionBlock(m.caution, "Na co si dávat pozor")}
 
           <div class="weight-bar">
             <div class="weight-readout">
@@ -1940,7 +2055,7 @@ function renderPlannerTab() {
             </div>
             <button class="btn sm" onclick="swapPlanExercise(${idx})">🔀 Vyměnit</button>
           </div>
-          ${m.caution ? `<div class="caution-box"><span class="caution-label">Pozor na techniku</span>${escapeHtml(m.caution)}</div>` : ""}
+          ${renderCautionBlock(m.caution, "Pozor na techniku")}
           <div class="weight-bar">
             <div class="weight-readout">
               <span>${formatSetsReps(item.sets, item.reps)} · váha</span>
