@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Silový deník</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0 0 88px 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  header p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .icon-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 14px 14px 24px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 15px;
+    font-family: inherit;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .chip.active {
+    background: var(--accent);
+    color: #082f49;
+    border-color: var(--accent);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .machine-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .machine-top {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .machine-photo {
+    width: 84px;
+    height: 84px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 26px;
+    overflow: hidden;
+  }
+
+  .machine-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .video-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .video-box video,
+  .video-box iframe {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #020617;
+  }
+
+  .video-box video {
+    max-height: 240px;
+  }
+
+  .video-box iframe {
+    aspect-ratio: 16 / 9;
+    height: auto;
+  }
+
+  .machine-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .machine-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .machine-en {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-top: 1px;
+  }
+
+  .badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .muscle-tag {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .volume-tag {
+    display: inline-block;
+    background: rgba(34, 197, 94, 0.14);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .muscle-picker {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 440px) {
+    .muscle-picker {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .muscle-check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .muscle-check-item.checked {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.14);
+  }
+
+  .muscle-check-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .caution-box {
+    background: rgba(245, 158, 11, 0.1);
+    border-left: 3px solid var(--warning);
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #fde68a;
+  }
+
+  .caution-label {
+    font-weight: 700;
+    color: var(--warning);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .weight-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-2);
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .weight-readout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .weight-readout span {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .weight-readout strong {
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step-btn.plus {
+    background: var(--accent-dark);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .step-btn:active {
+    transform: scale(0.95);
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #082f49;
+  }
+
+  .btn.success {
+    background: var(--success);
+    border-color: var(--success);
+    color: #052e16;
+  }
+
+  .btn.danger {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+
+  .btn.sm {
+    padding: 7px 11px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+
+  .row-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .row-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .row-left {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .row-name {
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-sub {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .row-kg {
+    min-width: 64px;
+    text-align: right;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--accent);
+  }
+
+  .mini-step {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mini-step.plus {
+    background: var(--accent-dark);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .stat-box span {
+    font-size: 12px;
+    color: var(--muted);
+    display: block;
+  }
+
+  .stat-box strong {
+    font-size: 20px;
+  }
+
+  .anatomy-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .view-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .three-col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .body-stage {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .body-stage svg {
+    width: 100%;
+    max-width: 290px;
+    height: auto;
+  }
+
+  .muscle-part {
+    cursor: pointer;
+    transition: opacity 0.15s ease, filter 0.15s ease;
+    stroke: #0f172a;
+    stroke-width: 1.5;
+  }
+
+  .muscle-part:hover {
+    filter: brightness(1.18);
+  }
+
+  .muscle-part.selected {
+    stroke: #ffffff;
+    stroke-width: 2.5;
+  }
+
+  .anatomy-list-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+
+  .anatomy-list-item.active {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.08);
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 25;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px env(safe-area-inset-bottom);
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 2px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+
+  .nav-btn span.ico {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .nav-btn.active {
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 18px;
+  }
+
+  .modal h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 36px 18px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid var(--accent);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 60;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .workout-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .workout-check input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .workout-inputs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .history-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .history-exercises {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .history-exercises div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">SD</div>
+    <div>
+      <h1>Silový deník</h1>
+      <p id="headerSubtitle">Stroje, série, cviky a váhy</p>
+    </div>
+  </div>
+  <button class="icon-btn" id="openBackupBtn" title="Záloha a nastavení">⚙️ Záloha</button>
+</header>
+
+<div class="container" id="appContent"></div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="machines"><span class="ico">🏋️</span>Stroje</button>
+  <button class="nav-btn" data-tab="overview"><span class="ico">📋</span>Přehled</button>
+  <button class="nav-btn" data-tab="anatomy"><span class="ico">🧬</span>Anatomie</button>
+  <button class="nav-btn" data-tab="planner"><span class="ico">⚡</span>Návrh</button>
+  <button class="nav-btn" data-tab="workouts"><span class="ico">📅</span>Tréninky</button>
+</nav>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "silovy_denik_v1";
+
+const MUSCLES = [
+  { id: "chest", cs: "Hrudník", en: "Chest", group: "upper", color: "#38bdf8" },
+  { id: "back", cs: "Záda / Široký sval zádový", en: "Back / Lats", group: "upper", color: "#818cf8" },
+  { id: "shoulders", cs: "Ramena", en: "Shoulders", group: "upper", color: "#34d399" },
+  { id: "biceps", cs: "Biceps", en: "Biceps", group: "upper", color: "#fbbf24" },
+  { id: "triceps", cs: "Triceps", en: "Triceps", group: "#f472b6" },
+  { id: "abs", cs: "Břicho / Core", en: "Abs / Core", group: "core", color: "#fb923c" },
+  { id: "quads", cs: "Přední stehno / Kvadricepsy", en: "Quadriceps", group: "lower", color: "#2dd4bf" },
+  { id: "hamstrings", cs: "Zadní stehno / Hamstringy", en: "Hamstrings", group: "lower", color: "#a78bfa" },
+  { id: "glutes", cs: "Hýždě", en: "Glutes", group: "lower", color: "#f87171" },
+  { id: "calves", cs: "Lýtka", en: "Calves", group: "lower", color: "#60a5fa" }
+];
+
+const DEFAULT_DATA = {
+  stepKg: 2.5,
+  lastBackupAt: null,
+  selectedAnatomyMuscle: "chest",
+  anatomyView: "front",
+  overviewSort: "name",
+  plannerFocus: "full",
+  plannerCount: 4,
+  machines: [
+    {
+      id: "m-1",
+      nameCs: "Tlaky na prsa vsedě",
+      nameEn: "Seated Chest Press",
+      muscleIds: ["chest", "triceps", "shoulders"],
+      sets: 3,
+      reps: 10,
+      weight: 30,
+      caution: "Nezvedat ramena k uším, v horní poloze nepropínat lokty úplně na doraz.",
+      photo: "",
+      videoUrl: "",
+      videoData: "",
+      videoName: ""
+    },
+    {
+      id: "m-2",
+      nameCs: "Předkopávání",
+      nameEn: "Leg Extension",
+      muscleIds: ["quads"],
+      sets: 3,
+      reps: 12,
+      weight: 35,
+      caution: "Osa kolene v rovině čepu stroje, pohyb kontrolovat i při spouštění dolů.",
+      photo: ""
+    },
+    {
+      id: "m-3",
+      nameCs: "Stahování kladky shora",
+      nameEn: "Lat Pulldown",
+      muscleIds: ["back", "biceps"],
+      sets: 3,
+      reps: 10,
+      weight: 32.5,
+      caution: "Tahat lokty dolů a lehce dozadu, neprohýbat bedra.",
+      photo: ""
+    },
+    {
+      id: "m-4",
+      nameCs: "Zkracovačky na stroji",
+      nameEn: "Abdominal Crunch",
+      muscleIds: ["abs"],
+      sets: 3,
+      reps: 15,
+      weight: 25,
+      caution: "Pohyb vychází z břicha, netahat krkem ani hlavou.",
+      photo: ""
+    }
+  ],
+  workouts: []
+};
+
+function normalizeMachine(m) {
+  let ids = [];
+  if (Array.isArray(m.muscleIds) && m.muscleIds.length) {
+    ids = [...new Set(m.muscleIds.filter(Boolean))];
+  } else if (m.muscleId) {
+    ids = [m.muscleId];
+  } else {
+    ids = ["chest"];
+  }
+  return {
+    ...m,
+    muscleIds: ids,
+    muscleId: ids[0],
+    sets: Math.max(1, Math.round(Number(m.sets) || 3)),
+    reps: Math.max(1, Math.round(Number(m.reps) || 10))
+  };
+}
+
+let state = loadState();
+let currentTab = "machines";
+let searchQuery = "";
+let selectedMuscleFilter = "all";
+let currentPlan = [];
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_DATA);
+    const parsed = JSON.parse(raw);
+    const machines = Array.isArray(parsed.machines)
+      ? parsed.machines.map(normalizeMachine)
+      : structuredClone(DEFAULT_DATA.machines);
+    return {
+      ...structuredClone(DEFAULT_DATA),
+      ...parsed,
+      machines,
+      workouts: Array.isArray(parsed.workouts) ? parsed.workouts : []
+    };
+  } catch (e) {
+    return structuredClone(DEFAULT_DATA);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast("Pozor: nepodařilo se uložit do paměti prohlížeče");
+  }
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function getMuscle(id) {
+  return MUSCLES.find(m => m.id === id) || { id: "other", cs: "Ostatní", en: "Other", group: "upper", color: "#94a3b8" };
+}
+
+function getMachineMuscles(m) {
+  const ids = Array.isArray(m.muscleIds) && m.muscleIds.length ? m.muscleIds : (m.muscleId ? [m.muscleId] : ["chest"]);
+  return ids.map(getMuscle);
+}
+
+function formatKg(val) {
+  const num = Number(val) || 0;
+  return `${Number.isInteger(num) ? num : num.toFixed(1).replace(".", ",")} kg`;
+}
+
+function parseVideoEmbedUrl(rawUrl) {
+  const url = String(rawUrl || "").trim();
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "").toLowerCase();
+    if (host === "youtu.be") {
+      const id = u.pathname.replace(/^\//, "").split("/")[0];
+      if (id) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`;
+    }
+    if (host.endsWith("youtube.com")) {
+      const v = u.searchParams.get("v");
+      if (v) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}`;
+      const parts = u.pathname.split("/").filter(Boolean);
+      if ((parts[0] === "shorts" || parts[0] === "embed") && parts[1]) {
+        return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(parts[1])}`;
+      }
+    }
+    if (host.endsWith("vimeo.com")) {
+      const parts = u.pathname.split("/").filter(Boolean);
+      const id = parts[parts.length - 1];
+      if (id && /^\d+$/.test(id)) {
+        return `https://player.vimeo.com/video/${encodeURIComponent(id)}`;
+      }
+    }
+    if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(u.pathname)) {
+      return url;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function renderVideoPlayer(m, compact = false) {
+  const dataUrl = m.videoData || "";
+  const rawUrl = (m.videoUrl || "").trim();
+  if (!dataUrl && !rawUrl) return "";
+
+  if (dataUrl) {
+    return `
+      <div class="video-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+          <span>🎬 Video${m.videoName ? `: ${escapeHtml(m.videoName)}` : ""}</span>
+        </div>
+        <video src="${dataUrl}" controls playsinline preload="metadata"></video>
+      </div>
+    `;
+  }
+
+  const embed = parseVideoEmbedUrl(rawUrl);
+  if (embed && embed.includes("youtube-nocookie.com/embed/") || embed && embed.includes("player.vimeo.com/video/")) {
+    return `
+      <div class="video-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+          <span>🎬 Video (odkaz)</span>
+          <a href="${escapeAttr(rawUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;font-weight:600;">Otevřít ↗</a>
+        </div>
+        <iframe src="${escapeAttr(embed)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      </div>
+    `;
+  }
+
+  if (embed) {
+    return `
+      <div class="video-box">
+        <video src="${escapeAttr(embed)}" controls playsinline preload="metadata"></video>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="video-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;">
+        <span>🎬 Odkaz na video k cviku</span>
+        <a href="${escapeAttr(rawUrl)}" target="_blank" rel="noopener noreferrer" class="btn sm primary" style="text-decoration:none;">Přehrát video ↗</a>
+      </div>
+      ${compact ? "" : `<div style="font-size:12px;color:var(--muted);word-break:break-all;">${escapeHtml(rawUrl)}</div>`}
+    </div>
+  `;
+}
+
+function readVideoFile(file) {
+  return new Promise((resolve, reject) => {
+    const maxBytes = 12 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      reject(new Error("TOO_LARGE"));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function formatSetsReps(sets, reps) {
+  const s = Math.max(1, Math.round(Number(sets) || 3));
+  const r = Math.max(1, Math.round(Number(reps) || 10));
+  return `${s} × ${r} op.`;
+}
+
+function changeMachineWeight(id, delta) {
+  const m = state.machines.find(x => x.id === id);
+  if (!m) return;
+  const next = Math.max(0, Math.round(((Number(m.weight) || 0) + delta) * 10) / 10);
+  m.weight = next;
+  saveState();
+  render();
+}
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 700;
+        let w = img.width;
+        let h = img.height;
+        if (w > h && w > maxSide) {
+          h = Math.round((h * maxSide) / w);
+          w = maxSide;
+        } else if (h >= w && h > maxSide) {
+          w = Math.round((w * maxSide) / h);
+          h = maxSide;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function openModal(html) {
+  const box = document.getElementById("modalBox");
+  box.innerHTML = html;
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.remove("open");
+}
+
+document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+  if (e.target.id === "modalBackdrop") closeModal();
+});
+
+function openMachineForm(machineId = null, presetMuscleId = null) {
+  const existing = machineId ? state.machines.find(m => m.id === machineId) : null;
+  const initialMuscles = existing
+    ? getMachineMuscles(existing).map(x => x.id)
+    : [presetMuscleId || (selectedMuscleFilter !== "all" ? selectedMuscleFilter : "chest")];
+
+  const m = existing || {
+    id: "m-" + Date.now(),
+    nameCs: "",
+    nameEn: "",
+    muscleIds: initialMuscles,
+    sets: 3,
+    reps: 10,
+    weight: 20,
+    caution: "",
+    photo: ""
+  };
+
+  openModal(`
+    <h2>${existing ? "Upravit stroj" : "Přidat nový stroj"}</h2>
+    <form id="machineForm">
+      <div class="field">
+        <label>Název stroje / cviku (česky) *</label>
+        <input type="text" id="fNameCs" required value="${escapeAttr(m.nameCs)}" placeholder="např. Leg press" />
+      </div>
+      <div class="field">
+        <label>Název stroje / cviku (anglicky)</label>
+        <input type="text" id="fNameEn" value="${escapeAttr(m.nameEn)}" placeholder="např. Leg Press" />
+      </div>
+      <div class="field">
+        <label>Procvičované svaly / partie (můžeš vybrat více · CZ · EN)</label>
+        <div class="muscle-picker" id="fMuscleGrid">
+          ${MUSCLES.map(mu => {
+            const checked = initialMuscles.includes(mu.id);
+            return `
+              <label class="muscle-check-item ${checked ? "checked" : ""}" style="margin:0;color:var(--text);">
+                <input type="checkbox" class="f-muscle-chk" value="${mu.id}" ${checked ? "checked" : ""} />
+                <span><strong>${escapeHtml(mu.cs)}</strong><br><small style="color:var(--accent);">${escapeHtml(mu.en)}</small></span>
+              </label>
+            `;
+          }).join("")}
+        </div>
+      </div>
+      <div class="three-col field">
+        <div>
+          <label>Počet sérií</label>
+          <input type="number" step="1" min="1" max="30" id="fSets" value="${Math.max(1, Math.round(Number(m.sets) || 3))}" />
+        </div>
+        <div>
+          <label>Opakování / cvik</label>
+          <input type="number" step="1" min="1" max="100" id="fReps" value="${Math.max(1, Math.round(Number(m.reps) || 10))}" />
+        </div>
+        <div>
+          <label>Váha (kg)</label>
+          <input type="number" step="0.5" min="0" id="fWeight" value="${Number(m.weight) || 0}" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Na co si dávat pozor (technika, bezpečnost)</label>
+        <textarea id="fCaution" rows="3" placeholder="např. Držet záda opřená, nepropínat kolena...">${escapeHtml(m.caution || "")}</textarea>
+      </div>
+      <div class="field">
+        <label>Fotografie stroje</label>
+        <input type="file" accept="image/*" id="fPhoto" />
+        <div id="photoPreviewWrap" style="margin-top:8px;">
+          ${m.photo ? `<img src="${m.photo}" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--border);" />` : ""}
+        </div>
+      </div>
+      <div class="field">
+        <label>Video ke cviku (odkaz YouTube / Vimeo / MP4)</label>
+        <input type="text" id="fVideoUrl" value="${escapeAttr(m.videoUrl || "")}" placeholder="https://youtu.be/... nebo odkaz na video" />
+      </div>
+      <div class="field">
+        <label>Nebo nahrát krátké video ze zařízení (doporučeno do ~12 MB)</label>
+        <input type="file" accept="video/*" id="fVideoFile" />
+        <div id="videoPreviewWrap" style="margin-top:8px;">
+          ${renderVideoPlayer({ videoUrl: m.videoUrl || "", videoData: m.videoData || "", videoName: m.videoName || "" }, true)}
+        </div>
+        ${(m.videoData || m.videoUrl) ? `<button type="button" class="btn sm danger" id="clearVideoBtn" style="margin-top:6px;">Odebrat video</button>` : ""}
+      </div>
+      <div class="card-actions" style="justify-content:space-between;margin-top:16px;">
+        ${existing ? `<button type="button" class="btn danger" id="deleteMachineBtn">Smazat</button>` : `<span></span>`}
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="cancelModalBtn">Zrušit</button>
+          <button type="submit" class="btn primary">Uložit</button>
+        </div>
+      </div>
+    </form>
+  `);
+
+  document.querySelectorAll(".f-muscle-chk").forEach(chk => {
+    chk.addEventListener("change", () => {
+      chk.closest(".muscle-check-item")?.classList.toggle("checked", chk.checked);
+    });
+  });
+
+  let currentPhoto = m.photo || "";
+  let currentVideoData = m.videoData || "";
+  let currentVideoName = m.videoName || "";
+
+  function refreshVideoPreview() {
+    const urlVal = document.getElementById("fVideoUrl")?.value.trim() || "";
+    const wrap = document.getElementById("videoPreviewWrap");
+    if (wrap) {
+      wrap.innerHTML = renderVideoPlayer({
+        videoUrl: urlVal,
+        videoData: currentVideoData,
+        videoName: currentVideoName
+      }, true);
+    }
+  }
+
+  document.getElementById("fVideoUrl").addEventListener("input", refreshVideoPreview);
+
+  document.getElementById("fVideoFile").addEventListener("change", async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    try {
+      currentVideoData = await readVideoFile(file);
+      currentVideoName = file.name;
+      refreshVideoPreview();
+      showToast("Video připojeno ke cviku");
+    } catch (err) {
+      if (err && err.message === "TOO_LARGE") {
+        showToast("Video je moc velké (max. ~12 MB). Použij odkaz.");
+      } else {
+        showToast("Video se nepodařilo načíst");
+      }
+    }
+  });
+
+  document.getElementById("clearVideoBtn")?.addEventListener("click", () => {
+    currentVideoData = "";
+    currentVideoName = "";
+    const urlInp = document.getElementById("fVideoUrl");
+    if (urlInp) urlInp.value = "";
+    const fileInp = document.getElementById("fVideoFile");
+    if (fileInp) fileInp.value = "";
+    refreshVideoPreview();
+    showToast("Video odebráno");
+  });
+
+  document.getElementById("fPhoto").addEventListener("change", async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    try {
+      currentPhoto = await compressImage(file);
+      document.getElementById("photoPreviewWrap").innerHTML =
+        `<img src="${currentPhoto}" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--border);" />`;
+      showToast("Fotka připravena");
+    } catch {
+      showToast("Fotku se nepodařilo načíst");
+    }
+  });
+
+  document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+
+  if (existing) {
+    document.getElementById("deleteMachineBtn").addEventListener("click", () => {
+      state.machines = state.machines.filter(x => x.id !== existing.id);
+      saveState();
+      closeModal();
+      render();
+      showToast("Stroj smazán");
+    });
+  }
+
+  document.getElementById("machineForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const nameCs = document.getElementById("fNameCs").value.trim();
+    if (!nameCs) return;
+    const pickedIds = Array.from(document.querySelectorAll(".f-muscle-chk:checked")).map(c => c.value);
+    if (!pickedIds.length) {
+      showToast("Vyber alespoň jednu svalovou partii");
+      return;
+    }
+    const updated = normalizeMachine({
+      id: m.id,
+      nameCs,
+      nameEn: document.getElementById("fNameEn").value.trim(),
+      muscleIds: pickedIds,
+      sets: Math.max(1, Math.round(Number(document.getElementById("fSets").value) || 3)),
+      reps: Math.max(1, Math.round(Number(document.getElementById("fReps").value) || 10)),
+      weight: Math.max(0, Number(document.getElementById("fWeight").value) || 0),
+      caution: document.getElementById("fCaution").value.trim(),
+      photo: currentPhoto,
+      videoUrl: document.getElementById("fVideoUrl").value.trim(),
+      videoData: currentVideoData,
+      videoName: currentVideoName
+    });
+    if (existing) {
+      state.machines = state.machines.map(x => x.id === existing.id ? updated : x);
+    } else {
+      state.machines.unshift(updated);
+    }
+    saveState();
+    closeModal();
+    render();
+    showToast(existing ? "Stroj upraven" : "Stroj uložen");
+  });
+}
+
+function openMachineDetail(id) {
+  const m = state.machines.find(x => x.id === id);
+  if (!m) return;
+  const muscles = getMachineMuscles(m);
+  openModal(`
+    <h2>${escapeHtml(m.nameCs)}</h2>
+    ${m.nameEn ? `<div class="machine-en" style="margin-bottom:8px;">${escapeHtml(m.nameEn)}</div>` : ""}
+    <div class="badges-row" style="margin-bottom:12px;">
+      ${muscles.map(mu => `<span class="muscle-tag" style="margin:0;">${escapeHtml(mu.cs)} · ${escapeHtml(mu.en)}</span>`).join("")}
+      <span class="volume-tag" style="margin:0;">${formatSetsReps(m.sets, m.reps)}</span>
+    </div>
+    ${m.photo ? `<img src="${m.photo}" style="width:100%;max-height:240px;object-fit:cover;border-radius:14px;border:1px solid var(--border);margin-bottom:12px;" />` : ""}
+    ${(m.videoData || m.videoUrl) ? `<div style="margin-bottom:12px;">${renderVideoPlayer(m)}</div>` : ""}
+    <div class="weight-bar" style="margin-bottom:12px;">
+      <div class="weight-readout">
+        <span>Aktuální váha (${formatSetsReps(m.sets, m.reps)})</span>
+        <strong>${formatKg(m.weight)}</strong>
+      </div>
+      <div class="stepper">
+        <button class="step-btn" onclick="changeMachineWeight('${m.id}', -state.stepKg); openMachineDetail('${m.id}');">−</button>
+        <button class="step-btn plus" onclick="changeMachineWeight('${m.id}', state.stepKg); openMachineDetail('${m.id}');">+</button>
+      </div>
+    </div>
+    ${m.caution ? `<div class="caution-box" style="margin-bottom:14px;"><span class="caution-label">Na co si dát pozor</span>${escapeHtml(m.caution)}</div>` : ""}
+    <div class="card-actions">
+      <button class="btn" onclick="closeModal()">Zavřít</button>
+      <button class="btn primary" onclick="closeModal(); openMachineForm('${m.id}')">Upravit stroj</button>
+    </div>
+  `);
+}
+
+function openBackupModal() {
+  const lastBackupText = state.lastBackupAt
+    ? new Date(state.lastBackupAt).toLocaleString("cs-CZ")
+    : "zatím neprovedena";
+
+  openModal(`
+    <h2>⚙️ Záloha a nastavení</h2>
+    <div class="card" style="background:var(--surface-2);margin-bottom:14px;">
+      <div><strong>Strojů:</strong> ${state.machines.length}</div>
+      <div><strong>Uložených tréninků:</strong> ${state.workouts.length}</div>
+      <div><strong>Poslední záloha:</strong> ${escapeHtml(lastBackupText)}</div>
+    </div>
+
+    <div class="field">
+      <label>Krok tlačítek + / − (kg)</label>
+      <div class="view-toggle">
+        <button type="button" class="btn ${state.stepKg === 2.5 ? "primary" : ""}" id="step25Btn">2,5 kg</button>
+        <button type="button" class="btn ${state.stepKg === 5 ? "primary" : ""}" id="step5Btn">5 kg</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Export zálohy (.json)</label>
+      <button type="button" class="btn primary" style="width:100%;" id="exportJsonBtn">⬇️ Stáhnout zálohu (.json)</button>
+    </div>
+
+    <div class="field">
+      <label>Import ze souboru (.json)</label>
+      <input type="file" accept=".json,application/json" id="importJsonInput" />
+    </div>
+
+    <div id="importChoiceBox" style="display:none;background:var(--surface-2);padding:12px;border-radius:12px;margin-bottom:12px;">
+      <div style="font-size:13.5px;margin-bottom:10px;" id="importSummaryText"></div>
+      <div class="view-toggle">
+        <button type="button" class="btn success" id="mergeImportBtn">Sloučit se stávajícími</button>
+        <button type="button" class="btn danger" id="replaceImportBtn">Nahradit všechna data</button>
+      </div>
+    </div>
+
+    <div class="card-actions">
+      <button type="button" class="btn" onclick="closeModal()">Zavřít</button>
+    </div>
+  `);
+
+  document.getElementById("step25Btn").addEventListener("click", () => {
+    state.stepKg = 2.5;
+    saveState();
+    openBackupModal();
+    render();
+  });
+
+  document.getElementById("step5Btn").addEventListener("click", () => {
+    state.stepKg = 5;
+    saveState();
+    openBackupModal();
+    render();
+  });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    state.lastBackupAt = new Date().toISOString();
+    saveState();
+    const payload = JSON.stringify(state, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `silovy-denik-zaloha-${dateStr}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Záloha stažena");
+    openBackupModal();
+  });
+
+  let pendingImport = null;
+  document.getElementById("importJsonInput").addEventListener("change", (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.machines)) throw new Error("Neplatný formát");
+        pendingImport = parsed;
+        document.getElementById("importSummaryText").textContent =
+          `Nalezeno ${parsed.machines.length} strojů a ${(parsed.workouts || []).length} tréninků.`;
+        document.getElementById("importChoiceBox").style.display = "block";
+      } catch {
+        showToast("Soubor není platnou zálohou");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("mergeImportBtn")?.addEventListener("click", () => {
+    if (!pendingImport) return;
+    const map = new Map(state.machines.map(m => [m.id, normalizeMachine(m)]));
+    for (const m of pendingImport.machines) {
+      map.set(m.id, normalizeMachine(m));
+    }
+    state.machines = Array.from(map.values());
+    const wMap = new Map(state.workouts.map(w => [w.id, w]));
+    for (const w of (pendingImport.workouts || [])) {
+      wMap.set(w.id, w);
+    }
+    state.workouts = Array.from(wMap.values()).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    saveState();
+    closeModal();
+    render();
+    showToast("Data sloučena");
+  });
+
+  document.getElementById("replaceImportBtn")?.addEventListener("click", () => {
+    if (!pendingImport) return;
+    state = {
+      ...structuredClone(DEFAULT_DATA),
+      ...pendingImport,
+      machines: pendingImport.machines.map(normalizeMachine),
+      workouts: Array.isArray(pendingImport.workouts) ? pendingImport.workouts : []
+    };
+    saveState();
+    closeModal();
+    render();
+    showToast("Data nahrazena zálohou");
+  });
+}
+
+document.getElementById("openBackupBtn").addEventListener("click", openBackupModal);
+
+function renderMachinesTab() {
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = state.machines.filter(m => {
+    const muscles = getMachineMuscles(m);
+    const matchesMuscle = selectedMuscleFilter === "all" || muscles.some(mu => mu.id === selectedMuscleFilter);
+    const matchesSearch = !q ||
+      (m.nameCs || "").toLowerCase().includes(q) ||
+      (m.nameEn || "").toLowerCase().includes(q) ||
+      muscles.some(mu => mu.cs.toLowerCase().includes(q) || mu.en.toLowerCase().includes(q)) ||
+      (m.caution || "").toLowerCase().includes(q);
+    return matchesMuscle && matchesSearch;
+  });
+
+  return `
+    <div class="toolbar">
+      <div class="search-row">
+        <input type="text" id="machineSearch" placeholder="Hledat stroj (CZ / EN) nebo sval..." value="${escapeAttr(searchQuery)}" />
+        <button class="btn primary" id="addMachineBtn">+ Stroj</button>
+      </div>
+      <div class="chips">
+        <button class="chip ${selectedMuscleFilter === "all" ? "active" : ""}" data-filter="all">Vše (${state.machines.length})</button>
+        ${MUSCLES.map(mu => `
+          <button class="chip ${selectedMuscleFilter === mu.id ? "active" : ""}" data-filter="${mu.id}">
+            ${mu.cs} · ${mu.en}
+          </button>
+        `).join("")}
+      </div>
+    </div>
+
+    ${filtered.length === 0 ? `
+      <div class="empty">
+        <p>Žádný stroj neodpovídá filtru.</p>
+        <button class="btn primary" onclick="openMachineForm()">+ Přidat stroj</button>
+      </div>
+    ` : filtered.map(m => {
+      const muscles = getMachineMuscles(m);
+      return `
+        <div class="card machine-card">
+          <div class="machine-top">
+            <div class="machine-photo" onclick="openMachineDetail('${m.id}')" style="cursor:pointer;">
+              ${m.photo ? `<img src="${m.photo}" alt="${escapeAttr(m.nameCs)}" />` : "🏋️"}
+            </div>
+            <div class="machine-meta">
+              <h3 class="machine-title" onclick="openMachineDetail('${m.id}')" style="cursor:pointer;">${escapeHtml(m.nameCs)}</h3>
+              ${m.nameEn ? `<div class="machine-en">${escapeHtml(m.nameEn)}</div>` : ""}
+              <div class="badges-row">
+                ${muscles.map(mu => `<span class="muscle-tag" style="margin:0;">${escapeHtml(mu.cs)} · ${escapeHtml(mu.en)}</span>`).join("")}
+                <span class="volume-tag" style="margin:0;">${formatSetsReps(m.sets, m.reps)}</span>
+              </div>
+            </div>
+          </div>
+
+          ${m.caution ? `
+            <div class="caution-box">
+              <span class="caution-label">Na co si dávat pozor</span>
+              ${escapeHtml(m.caution)}
+            </div>
+          ` : ""}
+
+          <div class="weight-bar">
+            <div class="weight-readout">
+              <span>${formatSetsReps(m.sets, m.reps)} · krok ${state.stepKg} kg</span>
+              <strong>${formatKg(m.weight)}</strong>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" onclick="changeMachineWeight('${m.id}', -state.stepKg)">−</button>
+              <button class="step-btn plus" onclick="changeMachineWeight('${m.id}', state.stepKg)">+</button>
+            </div>
+          </div>
+
+          ${(m.videoData || m.videoUrl) ? `
+            <div id="cardVideo-${m.id}" style="display:none;">
+              ${renderVideoPlayer(m, true)}
+            </div>
+          ` : ""}
+          <div class="card-actions">
+            ${(m.videoData || m.videoUrl) ? `<button class="btn sm" onclick="toggleCardVideo('${m.id}', this)">🎬 Video</button>` : ""}
+            <button class="btn sm" onclick="openMachineDetail('${m.id}')">Detail</button>
+            <button class="btn sm" onclick="openMachineForm('${m.id}')">✏️ Upravit</button>
+          </div>
+        </div>
+      `;
+    }).join("")}
+  `;
+}
+
+function renderOverviewTab() {
+  const q = searchQuery.trim().toLowerCase();
+  let list = state.machines.filter(m => {
+    const muscles = getMachineMuscles(m);
+    return !q ||
+      (m.nameCs || "").toLowerCase().includes(q) ||
+      (m.nameEn || "").toLowerCase().includes(q) ||
+      muscles.some(mu => mu.cs.toLowerCase().includes(q) || mu.en.toLowerCase().includes(q));
+  });
+
+  if (state.overviewSort === "weightDesc") {
+    list.sort((a, b) => (Number(b.weight) || 0) - (Number(a.weight) || 0));
+  } else if (state.overviewSort === "weightAsc") {
+    list.sort((a, b) => (Number(a.weight) || 0) - (Number(b.weight) || 0));
+  } else if (state.overviewSort === "muscle") {
+    list.sort((a, b) => getMachineMuscles(a)[0].cs.localeCompare(getMachineMuscles(b)[0].cs, "cs"));
+  } else {
+    list.sort((a, b) => (a.nameCs || "").localeCompare(b.nameCs || "", "cs"));
+  }
+
+  const totalSets = state.machines.reduce((acc, m) => acc + Math.max(1, Math.round(Number(m.sets) || 3)), 0);
+
+  return `
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span>Počet strojů / cviků</span>
+        <strong>${state.machines.length}</strong>
+      </div>
+      <div class="stat-box">
+        <span>Součet sérií</span>
+        <strong>${totalSets} sérií</strong>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-row">
+        <input type="text" id="overviewSearch" placeholder="Filtrovat řádky..." value="${escapeAttr(searchQuery)}" />
+        <select id="overviewSort" style="max-width:170px;">
+          <option value="name" ${state.overviewSort === "name" ? "selected" : ""}>Název (A–Z)</option>
+          <option value="weightDesc" ${state.overviewSort === "weightDesc" ? "selected" : ""}>Váha (nejvyšší)</option>
+          <option value="weightAsc" ${state.overviewSort === "weightAsc" ? "selected" : ""}>Váha (nejnižší)</option>
+          <option value="muscle" ${state.overviewSort === "muscle" ? "selected" : ""}>Sval / partie</option>
+        </select>
+      </div>
+    </div>
+
+    ${list.length === 0 ? `<div class="empty">Žádné stroje k zobrazení.</div>` : `
+      <div class="row-list">
+        ${list.map(m => {
+          const muscles = getMachineMuscles(m);
+          const muscleLabel = muscles.map(mu => `${mu.cs} · ${mu.en}`).join(", ");
+          return `
+            <div class="row-item">
+              <div class="row-left" onclick="openMachineDetail('${m.id}')">
+                <div class="row-name">${escapeHtml(m.nameCs)}${m.nameEn ? ` <span style="color:var(--accent);font-weight:500;">(${escapeHtml(m.nameEn)})</span>` : ""}</div>
+                <div class="row-sub">${escapeHtml(muscleLabel)} · ${formatSetsReps(m.sets, m.reps)}</div>
+              </div>
+              <div class="row-right">
+                <button class="mini-step" onclick="changeMachineWeight('${m.id}', -state.stepKg)">−</button>
+                <div class="row-kg">${formatKg(m.weight)}</div>
+                <button class="mini-step plus" onclick="changeMachineWeight('${m.id}', state.stepKg)">+</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `}
+  `;
+}
+
+function renderAnatomySvg(view, selectedId) {
+  const isFront = view === "front";
+  const colorFor = (id) => {
+    const mu = getMuscle(id);
+    const hasMachines = state.machines.some(m => getMachineMuscles(m).some(x => x.id === id));
+    return hasMachines ? mu.color : "#334155";
+  };
+  const cls = (id) => `muscle-part ${selectedId === id ? "selected" : ""}`;
+
+  if (isFront) {
+    return `
+      <svg viewBox="0 0 240 430" role="img" aria-label="Anatomie přední pohled">
+        <circle cx="120" cy="36" r="22" fill="#475569" stroke="#0f172a" stroke-width="1.5" />
+        <rect x="110" y="56" width="20" height="14" rx="5" fill="#475569" />
+        <ellipse cx="82" cy="84" rx="18" ry="13" fill="${colorFor("shoulders")}" class="${cls("shoulders")}" onclick="selectAnatomyMuscle('shoulders')" />
+        <ellipse cx="158" cy="84" rx="18" ry="13" fill="${colorFor("shoulders")}" class="${cls("shoulders")}" onclick="selectAnatomyMuscle('shoulders')" />
+        <path d="M92 74 Q120 70 120 74 L120 118 Q95 116 88 96 Z" fill="${colorFor("chest")}" class="${cls("chest")}" onclick="selectAnatomyMuscle('chest')" />
+        <path d="M148 74 Q120 70 120 74 L120 118 Q145 116 152 96 Z" fill="${colorFor("chest")}" class="${cls("chest")}" onclick="selectAnatomyMuscle('chest')" />
+        <rect x="96" y="120" width="48" height="68" rx="10" fill="${colorFor("abs")}" class="${cls("abs")}" onclick="selectAnatomyMuscle('abs')" />
+        <line x1="120" y1="122" x2="120" y2="186" stroke="#0f172a" stroke-width="1.5" />
+        <line x1="97" y1="142" x2="143" y2="142" stroke="#0f172a" stroke-width="1.5" />
+        <line x1="97" y1="164" x2="143" y2="164" stroke="#0f172a" stroke-width="1.5" />
+        <rect x="61" y="96" width="18" height="52" rx="8" fill="${colorFor("biceps")}" class="${cls("biceps")}" onclick="selectAnatomyMuscle('biceps')" />
+        <rect x="161" y="96" width="18" height="52" rx="8" fill="${colorFor("biceps")}" class="${cls("biceps")}" onclick="selectAnatomyMuscle('biceps')" />
+        <rect x="55" y="152" width="16" height="58" rx="8" fill="#475569" stroke="#0f172a" stroke-width="1.5" />
+        <rect x="169" y="152" width="16" height="58" rx="8" fill="#475569" stroke="#0f172a" stroke-width="1.5" />
+        <path d="M88 192 L117 192 L114 295 L86 292 Z" fill="${colorFor("quads")}" class="${cls("quads")}" onclick="selectAnatomyMuscle('quads')" />
+        <path d="M123 192 L152 192 L154 292 L126 295 Z" fill="${colorFor("quads")}" class="${cls("quads")}" onclick="selectAnatomyMuscle('quads')" />
+        <path d="M88 308 L112 308 L109 392 L91 392 Z" fill="${colorFor("calves")}" class="${cls("calves")}" onclick="selectAnatomyMuscle('calves')" />
+        <path d="M128 308 L152 308 L149 392 L131 392 Z" fill="${colorFor("calves")}" class="${cls("calves")}" onclick="selectAnatomyMuscle('calves')" />
+      </svg>
+    `;
+  }
+
+  return `
+    <svg viewBox="0 0 240 430" role="img" aria-label="Anatomie zadní pohled">
+      <circle cx="120" cy="36" r="22" fill="#475569" stroke="#0f172a" stroke-width="1.5" />
+      <rect x="110" y="56" width="20" height="14" rx="5" fill="#475569" />
+      <ellipse cx="82" cy="84" rx="18" ry="13" fill="${colorFor("shoulders")}" class="${cls("shoulders")}" onclick="selectAnatomyMuscle('shoulders')" />
+      <ellipse cx="158" cy="84" rx="18" ry="13" fill="${colorFor("shoulders")}" class="${cls("shoulders")}" onclick="selectAnatomyMuscle('shoulders')" />
+      <path d="M88 74 L152 74 L144 176 L96 176 Z" fill="${colorFor("back")}" class="${cls("back")}" onclick="selectAnatomyMuscle('back')" />
+      <rect x="61" y="96" width="18" height="52" rx="8" fill="${colorFor("triceps")}" class="${cls("triceps")}" onclick="selectAnatomyMuscle('triceps')" />
+      <rect x="161" y="96" width="18" height="52" rx="8" fill="${colorFor("triceps")}" class="${cls("triceps")}" onclick="selectAnatomyMuscle('triceps')" />
+      <rect x="88" y="178" width="30" height="36" rx="10" fill="${colorFor("glutes")}" class="${cls("glutes")}" onclick="selectAnatomyMuscle('glutes')" />
+      <rect x="122" y="178" width="30" height="36" rx="10" fill="${colorFor("glutes")}" class="${cls("glutes")}" onclick="selectAnatomyMuscle('glutes')" />
+      <path d="M89 218 L116 218 L113 296 L87 294 Z" fill="${colorFor("hamstrings")}" class="${cls("hamstrings")}" onclick="selectAnatomyMuscle('hamstrings')" />
+      <path d="M124 218 L151 218 L153 294 L127 296 Z" fill="${colorFor("hamstrings")}" class="${cls("hamstrings")}" onclick="selectAnatomyMuscle('hamstrings')" />
+      <path d="M88 308 L112 308 L109 392 L91 392 Z" fill="${colorFor("calves")}" class="${cls("calves")}" onclick="selectAnatomyMuscle('calves')" />
+      <path d="M128 308 L152 308 L149 392 L131 392 Z" fill="${colorFor("calves")}" class="${cls("calves")}" onclick="selectAnatomyMuscle('calves')" />
+    </svg>
+  `;
+}
+
+function selectAnatomyMuscle(id) {
+  state.selectedAnatomyMuscle = id;
+  saveState();
+  render();
+}
+
+function renderAnatomyTab() {
+  const activeMuscle = getMuscle(state.selectedAnatomyMuscle || "chest");
+  const matchingMachines = state.machines.filter(m => getMachineMuscles(m).some(x => x.id === activeMuscle.id));
+
+  return `
+    <div class="anatomy-wrap">
+      <div class="view-toggle">
+        <button class="btn ${state.anatomyView === "front" ? "primary" : ""}" id="viewFrontBtn">Přední pohled</button>
+        <button class="btn ${state.anatomyView === "back" ? "primary" : ""}" id="viewBackBtn">Zadní pohled</button>
+      </div>
+
+      <div class="body-stage">
+        ${renderAnatomySvg(state.anatomyView, activeMuscle.id)}
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;">Barevné jsou svaly, na které máš uložený stroj. Klepni na sval.</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <h3 style="margin:0;font-size:18px;">${escapeHtml(activeMuscle.cs)}</h3>
+            <div class="machine-en">${escapeHtml(activeMuscle.en)}</div>
+          </div>
+          <button class="btn sm primary" onclick="openMachineForm(null, '${activeMuscle.id}')">+ Stroj na tento sval</button>
+        </div>
+
+        <div style="margin-top:12px;">
+          ${matchingMachines.length === 0
+            ? `<div style="color:var(--muted);font-size:14px;">Zatím nemáš uložený žádný stroj pro tuto svalovou skupinu.</div>`
+            : matchingMachines.map(m => `
+              <div class="row-item" style="margin-bottom:8px;background:var(--surface-2);">
+                <div class="row-left" onclick="openMachineDetail('${m.id}')">
+                  <div class="row-name">${escapeHtml(m.nameCs)}</div>
+                  <div class="row-sub">${m.nameEn ? `${escapeHtml(m.nameEn)} · ` : ""}${formatSetsReps(m.sets, m.reps)}</div>
+                </div>
+                <div class="row-kg">${formatKg(m.weight)}</div>
+              </div>
+            `).join("")
+          }
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 8px;font-size:15px;">Přehled svalů (CZ · EN)</h3>
+        ${MUSCLES.map(mu => {
+          const count = state.machines.filter(m => getMachineMuscles(m).some(x => x.id === mu.id)).length;
+          return `
+            <div class="anatomy-list-item ${mu.id === activeMuscle.id ? "active" : ""}" onclick="selectAnatomyMuscle('${mu.id}')">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="dot" style="background:${mu.color};"></span>
+                <div>
+                  <div style="font-weight:700;font-size:14.5px;">${escapeHtml(mu.cs)}</div>
+                  <div style="font-size:12px;color:var(--accent);">${escapeHtml(mu.en)}</div>
+                </div>
+              </div>
+              <span class="muscle-tag" style="margin:0;">${count} ${count === 1 ? "stroj" : count >= 2 && count <= 4 ? "stroje" : "strojů"}</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function generatePlan() {
+  const focus = state.plannerFocus;
+  const count = Number(state.plannerCount) || 4;
+  let pool = [...state.machines];
+
+  if (focus === "upper") {
+    pool = pool.filter(m => getMachineMuscles(m).some(mu => ["chest", "back", "shoulders", "biceps", "triceps"].includes(mu.id)));
+  } else if (focus === "lower") {
+    pool = pool.filter(m => getMachineMuscles(m).some(mu => ["quads", "hamstrings", "glutes", "calves"].includes(mu.id)));
+  } else if (focus === "core") {
+    pool = pool.filter(m => getMachineMuscles(m).some(mu => mu.id === "abs"));
+  }
+
+  if (pool.length === 0) pool = [...state.machines];
+
+  const lastIds = new Set((state.workouts[0]?.exercises || []).map(e => e.machineId));
+  pool.sort((a, b) => {
+    const aLast = lastIds.has(a.id) ? 1 : 0;
+    const bLast = lastIds.has(b.id) ? 1 : 0;
+    if (aLast !== bLast) return aLast - bLast;
+    return Math.random() - 0.5;
+  });
+
+  currentPlan = pool.slice(0, Math.min(count, pool.length)).map(m => ({
+    machineId: m.id,
+    sets: Math.max(1, Math.round(Number(m.sets) || 3)),
+    reps: Math.max(1, Math.round(Number(m.reps) || 10)),
+    weight: Number(m.weight) || 0
+  }));
+}
+
+function renderPlannerTab() {
+  if (!currentPlan.length && state.machines.length) {
+    generatePlan();
+  }
+
+  return `
+    <div class="card">
+      <h3 style="margin:0 0 10px;">Chytrý návrh tréninku</h3>
+      <div class="field">
+        <label>Zaměření</label>
+        <select id="plannerFocusSelect">
+          <option value="full" ${state.plannerFocus === "full" ? "selected" : ""}>Celé tělo · Full Body</option>
+          <option value="upper" ${state.plannerFocus === "upper" ? "selected" : ""}>Horní část · Upper Body</option>
+          <option value="lower" ${state.plannerFocus === "lower" ? "selected" : ""}>Dolní část · Lower Body</option>
+          <option value="core" ${state.plannerFocus === "core" ? "selected" : ""}>Core & Břicho · Abs</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Počet strojů</label>
+        <div class="view-toggle">
+          ${[3, 4, 6].map(n => `
+            <button type="button" class="btn ${Number(state.plannerCount) === n ? "primary" : ""}" data-count="${n}">${n} stroje</button>
+          `).join("")}
+        </div>
+      </div>
+      <div class="card-actions" style="justify-content:space-between;">
+        <button type="button" class="btn" id="regenPlanBtn">🔄 Jiný návrh</button>
+        <button type="button" class="btn success" id="savePlanWorkoutBtn" ${currentPlan.length ? "" : "disabled"}>💾 Uložit jako trénink</button>
+      </div>
+    </div>
+
+    ${currentPlan.length === 0 ? `<div class="empty">Nejprve přidej alespoň jeden stroj.</div>` : currentPlan.map((item, idx) => {
+      const m = state.machines.find(x => x.id === item.machineId);
+      if (!m) return "";
+      const muscles = getMachineMuscles(m);
+      return `
+        <div class="card machine-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <div style="font-size:12px;color:var(--muted);">Cvik #${idx + 1}</div>
+              <h4 style="margin:2px 0;font-size:16px;">${escapeHtml(m.nameCs)}</h4>
+              ${m.nameEn ? `<div class="machine-en">${escapeHtml(m.nameEn)}</div>` : ""}
+              <div class="badges-row">
+                ${muscles.map(mu => `<span class="muscle-tag" style="margin:0;">${escapeHtml(mu.cs)} · ${escapeHtml(mu.en)}</span>`).join("")}
+                <span class="volume-tag" style="margin:0;">${formatSetsReps(item.sets, item.reps)}</span>
+              </div>
+            </div>
+            <button class="btn sm" onclick="swapPlanExercise(${idx})">🔀 Vyměnit</button>
+          </div>
+          ${m.caution ? `<div class="caution-box"><span class="caution-label">Pozor na techniku</span>${escapeHtml(m.caution)}</div>` : ""}
+          <div class="weight-bar">
+            <div class="weight-readout">
+              <span>${formatSetsReps(item.sets, item.reps)} · váha</span>
+              <strong>${formatKg(item.weight)}</strong>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" onclick="changePlanWeight(${idx}, -state.stepKg)">−</button>
+              <button class="step-btn plus" onclick="changePlanWeight(${idx}, state.stepKg)">+</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("")}
+  `;
+}
+
+function changePlanWeight(idx, delta) {
+  if (!currentPlan[idx]) return;
+  currentPlan[idx].weight = Math.max(0, Math.round(((Number(currentPlan[idx].weight) || 0) + delta) * 10) / 10);
+  render();
+}
+
+function swapPlanExercise(idx) {
+  const used = new Set(currentPlan.map(x => x.machineId));
+  const candidates = state.machines.filter(m => !used.has(m.id));
+  if (!candidates.length) {
+    showToast("Žádný další volný stroj není k dispozici");
+    return;
+  }
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  currentPlan[idx] = {
+    machineId: pick.id,
+    sets: Math.max(1, Math.round(Number(pick.sets) || 3)),
+    reps: Math.max(1, Math.round(Number(pick.reps) || 10)),
+    weight: Number(pick.weight) || 0
+  };
+  render();
+}
+
+function savePlanAsWorkout() {
+  if (!currentPlan.length) return;
+  const exercises = currentPlan.map(item => {
+    const m = state.machines.find(x => x.id === item.machineId);
+    const muscles = m ? getMachineMuscles(m) : [getMuscle("")];
+    return {
+      machineId: item.machineId,
+      nameCs: m ? m.nameCs : "Stroj",
+      nameEn: m ? m.nameEn : "",
+      muscleIds: muscles.map(mu => mu.id),
+      muscleCs: muscles.map(mu => mu.cs).join(", "),
+      muscleEn: muscles.map(mu => mu.en).join(", "),
+      sets: Math.max(1, Math.round(Number(item.sets) || 3)),
+      reps: Math.max(1, Math.round(Number(item.reps) || 10)),
+      weight: Number(item.weight) || 0
+    };
+  });
+
+  state.workouts.unshift({
+    id: "w-" + Date.now(),
+    date: new Date().toISOString(),
+    note: "Sestaveno v návrhu tréninku",
+    exercises
+  });
+  saveState();
+  currentTab = "workouts";
+  render();
+  showToast("Trénink uložen do historie");
+}
+
+function renderWorkoutsTab() {
+  return `
+    <div class="card">
+      <h3 style="margin:0 0 10px;">Zaznamenat dnešní trénink</h3>
+      <form id="newWorkoutForm">
+        <div class="field">
+          <label>Vyber odcvičené stroje a případně uprav série, opakování nebo váhu</label>
+          ${state.machines.length === 0 ? `<div style="color:var(--muted);">Zatím nemáš žádné stroje.</div>` : state.machines.map(m => {
+            const muscles = getMachineMuscles(m);
+            return `
+              <div class="workout-check">
+                <input type="checkbox" class="w-chk" data-id="${m.id}" checked />
+                <div style="flex:1;min-width:140px;">
+                  <div style="font-weight:700;font-size:14px;">${escapeHtml(m.nameCs)}</div>
+                  <div style="font-size:12px;color:var(--muted);">${escapeHtml(muscles.map(mu => `${mu.cs} · ${mu.en}`).join(", "))}</div>
+                </div>
+                <div class="workout-inputs">
+                  <input type="number" step="1" min="1" max="30" class="w-sets" data-id="${m.id}" value="${Math.max(1, Math.round(Number(m.sets) || 3))}" title="Série" style="width:62px;padding:8px;" />
+                  <span style="font-size:12px;color:var(--muted);">×</span>
+                  <input type="number" step="1" min="1" max="100" class="w-reps" data-id="${m.id}" value="${Math.max(1, Math.round(Number(m.reps) || 10))}" title="Opakování" style="width:64px;padding:8px;" />
+                  <input type="number" step="0.5" min="0" class="w-kg" data-id="${m.id}" value="${Number(m.weight) || 0}" title="Váha (kg)" style="width:82px;padding:8px;" />
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        <div class="field">
+          <label>Poznámka k tréninku</label>
+          <input type="text" id="wNote" placeholder="např. Dobrý pocit, bez bolesti..." />
+        </div>
+        <button type="submit" class="btn primary" style="width:100%;" ${state.machines.length ? "" : "disabled"}>💾 Uložit trénink</button>
+      </form>
+    </div>
+
+    <h3 style="margin:16px 0 8px;font-size:16px;">Historie tréninků (${state.workouts.length})</h3>
+    ${state.workouts.length === 0 ? `<div class="empty">Zatím nemáš uložený žádný trénink.</div>` : state.workouts.map(w => {
+      const dt = new Date(w.date).toLocaleString("cs-CZ", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      return `
+        <div class="card">
+          <div class="history-item-head">
+            <div>
+              <strong>${escapeHtml(dt)}</strong>
+              <div style="font-size:13px;color:var(--muted);">${(w.exercises || []).length} cviků${w.note ? ` · ${escapeHtml(w.note)}` : ""}</div>
+            </div>
+            <button class="btn sm danger" onclick="deleteWorkout('${w.id}')">Smazat</button>
+          </div>
+          <div class="history-exercises">
+            ${(w.exercises || []).map(ex => {
+              const volText = (ex.sets && ex.reps) ? ` · ${formatSetsReps(ex.sets, ex.reps)}` : "";
+              return `
+                <div>
+                  <span>${escapeHtml(ex.nameCs)}${ex.nameEn ? ` <small style="color:var(--accent);">(${escapeHtml(ex.nameEn)})</small>` : ""}<small style="color:var(--muted);">${volText}</small></span>
+                  <strong>${formatKg(ex.weight)}</strong>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }).join("")}
+  `;
+}
+
+function toggleCardVideo(id, btn) {
+  const box = document.getElementById("cardVideo-" + id);
+  if (!box) return;
+  const open = box.style.display !== "none";
+  box.style.display = open ? "none" : "block";
+  if (btn) btn.textContent = open ? "🎬 Video" : "✕ Zavřít video";
+}
+
+function deleteWorkout(id) {
+  state.workouts = state.workouts.filter(w => w.id !== id);
+  saveState();
+  render();
+  showToast("Trénink odstraněn");
+}
+
+function render() {
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === currentTab);
+  });
+
+  const content = document.getElementById("appContent");
+  if (currentTab === "machines") {
+    content.innerHTML = renderMachinesTab();
+    document.getElementById("machineSearch")?.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+      const input = document.getElementById("machineSearch");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    });
+    document.getElementById("addMachineBtn")?.addEventListener("click", () => openMachineForm());
+    document.querySelectorAll(".chip[data-filter]").forEach(chip => {
+      chip.addEventListener("click", () => {
+        selectedMuscleFilter = chip.dataset.filter;
+        render();
+      });
+    });
+  } else if (currentTab === "overview") {
+    content.innerHTML = renderOverviewTab();
+    document.getElementById("overviewSearch")?.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+      const input = document.getElementById("overviewSearch");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    });
+    document.getElementById("overviewSort")?.addEventListener("change", (e) => {
+      state.overviewSort = e.target.value;
+      saveState();
+      render();
+    });
+  } else if (currentTab === "anatomy") {
+    content.innerHTML = renderAnatomyTab();
+    document.getElementById("viewFrontBtn")?.addEventListener("click", () => {
+      state.anatomyView = "front";
+      saveState();
+      render();
+    });
+    document.getElementById("viewBackBtn")?.addEventListener("click", () => {
+      state.anatomyView = "back";
+      saveState();
+      render();
+    });
+  } else if (currentTab === "planner") {
+    content.innerHTML = renderPlannerTab();
+    document.getElementById("plannerFocusSelect")?.addEventListener("change", (e) => {
+      state.plannerFocus = e.target.value;
+      saveState();
+      generatePlan();
+      render();
+    });
+    document.querySelectorAll("[data-count]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.plannerCount = Number(btn.dataset.count);
+        saveState();
+        generatePlan();
+        render();
+      });
+    });
+    document.getElementById("regenPlanBtn")?.addEventListener("click", () => {
+      generatePlan();
+      render();
+    });
+    document.getElementById("savePlanWorkoutBtn")?.addEventListener("click", savePlanAsWorkout);
+  } else if (currentTab === "workouts") {
+    content.innerHTML = renderWorkoutsTab();
+    document.getElementById("newWorkoutForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const selected = [];
+      document.querySelectorAll(".w-chk:checked").forEach(chk => {
+        const id = chk.dataset.id;
+        const m = state.machines.find(x => x.id === id);
+        if (!m) return;
+        const setsInput = document.querySelector(`.w-sets[data-id="${id}"]`);
+        const repsInput = document.querySelector(`.w-reps[data-id="${id}"]`);
+        const kgInput = document.querySelector(`.w-kg[data-id="${id}"]`);
+        const sets = Math.max(1, Math.round(Number(setsInput?.value) || m.sets || 3));
+        const reps = Math.max(1, Math.round(Number(repsInput?.value) || m.reps || 10));
+        const kg = Math.max(0, Number(kgInput?.value) || 0);
+        m.sets = sets;
+        m.reps = reps;
+        m.weight = kg;
+        const muscles = getMachineMuscles(m);
+        selected.push({
+          machineId: m.id,
+          nameCs: m.nameCs,
+          nameEn: m.nameEn,
+          muscleIds: muscles.map(mu => mu.id),
+          muscleCs: muscles.map(mu => mu.cs).join(", "),
+          muscleEn: muscles.map(mu => mu.en).join(", "),
+          sets,
+          reps,
+          weight: kg
+        });
+      });
+      if (!selected.length) {
+        showToast("Vyber alespoň jeden stroj");
+        return;
+      }
+      state.workouts.unshift({
+        id: "w-" + Date.now(),
+        date: new Date().toISOString(),
+        note: document.getElementById("wNote").value.trim(),
+        exercises: selected
+      });
+      saveState();
+      render();
+      showToast("Trénink uložen");
+    });
+  }
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentTab = btn.dataset.tab;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function escapeAttr(str) {
+  return escapeHtml(str).replaceAll("'", "&#39;");
+}
+
+render();
+</script>
+</body>
+</html>
