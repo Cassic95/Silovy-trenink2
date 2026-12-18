@@ -986,7 +986,7 @@ const MUSCLES = [
   { id: "calves", cs: "Lýtka", en: "Calves", group: "lower", color: "#60a5fa" }
 ];
 
-// Pevné anatomické pořadí partií (od velkých dolních/horních partií přes menší až po core)
+// Pevné anatomické pořadí partií
 const MUSCLE_ORDER = [
   "quads",
   "glutes",
@@ -1000,12 +1000,166 @@ const MUSCLE_ORDER = [
   "abs"
 ];
 
+function cloneDefaults() {
+  return {
+    stepKg: 2.5,
+    lastBackupAt: null,
+    selectedAnatomyMuscle: "chest",
+    anatomyView: "front",
+    overviewSort: "name",
+    plannerFocus: "full",
+    plannerCount: 4,
+    plannerIncludeSkipped: false,
+    workoutShowSkipped: false,
+    machines: [
+      {
+        id: "m-1",
+        nameCs: "Tlaky na prsa vsedě",
+        nameEn: "Seated Chest Press",
+        muscleIds: ["chest", "triceps", "shoulders"],
+        sets: 3,
+        reps: 10,
+        weight: 30,
+        caution: "- Nezvedat ramena k uším\n- V horní poloze nepropínat lokty úplně na doraz",
+        noWristStrain: false,
+        noLowerBackStrain: false,
+        skippedInWorkout: false,
+        photo: "",
+        videoUrl: "",
+        videoData: "",
+        videoName: ""
+      },
+      {
+        id: "m-2",
+        nameCs: "Předkopávání",
+        nameEn: "Leg Extension",
+        muscleIds: ["quads"],
+        sets: 3,
+        reps: 12,
+        weight: 35,
+        caution: "- Osa kolene v rovině čepu stroje\n- Pohyb kontrolovat i při spouštění dolů",
+        noWristStrain: true,
+        noLowerBackStrain: true,
+        skippedInWorkout: false,
+        photo: "",
+        videoUrl: "",
+        videoData: "",
+        videoName: ""
+      },
+      {
+        id: "m-3",
+        nameCs: "Stahování kladky shora",
+        nameEn: "Lat Pulldown",
+        muscleIds: ["back", "biceps"],
+        sets: 3,
+        reps: 10,
+        weight: 32.5,
+        caution: "- Tahat lokty dolů a lehce dozadu\n- Neprohýbat bedra",
+        noWristStrain: false,
+        noLowerBackStrain: false,
+        skippedInWorkout: false,
+        photo: "",
+        videoUrl: "",
+        videoData: "",
+        videoName: ""
+      },
+      {
+        id: "m-4",
+        nameCs: "Zkracovačky na stroji",
+        nameEn: "Abdominal Crunch",
+        muscleIds: ["abs"],
+        sets: 3,
+        reps: 15,
+        weight: 25,
+        caution: "- Pohyb vychází z břicha\n- Netahat krkem ani hlavou",
+        noWristStrain: true,
+        noLowerBackStrain: false,
+        skippedInWorkout: false,
+        photo: "",
+        videoUrl: "",
+        videoData: "",
+        videoName: ""
+      }
+    ],
+    workouts: []
+  };
+}
+
+function parseCautionLines(raw) {
+  const text = String(raw || "").replace(/\r\n?/g, "\n").trim();
+  if (!text) return [];
+  // Rozdělí podle nových řádků i případných vložených pomlček uprostřed řádku (" - ")
+  const expanded = text
+    .split("\n")
+    .flatMap(line => line.split(/\s+[-–—•]\s+/))
+    .map(part => part.replace(/^\s*[-–—•*]+\s*/, "").trim())
+    .filter(Boolean);
+  return expanded;
+}
+
+function formatCautionText(raw) {
+  const lines = parseCautionLines(raw);
+  return lines.map(line => `- ${line}`).join("\n");
+}
+
+function renderCautionBlock(raw, label = "Na co si dávat pozor") {
+  const lines = parseCautionLines(raw);
+  if (!lines.length) return "";
+  return `
+    <div class="caution-box">
+      <span class="caution-label">${escapeHtml(label)}</span>
+      <div class="caution-lines">
+        ${lines.map(line => `<span class="caution-line">- ${escapeHtml(line)}</span>`).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function normalizeMachine(m) {
+  const safe = m && typeof m === "object" ? m : {};
+  let ids = [];
+  if (Array.isArray(safe.muscleIds) && safe.muscleIds.length) {
+    ids = [...new Set(safe.muscleIds.filter(Boolean))];
+  } else if (safe.muscleId) {
+    ids = [safe.muscleId];
+  } else {
+    ids = ["chest"];
+  }
+  const formattedCaution = safe.caution ? formatCautionText(safe.caution) : "";
+  return {
+    id: String(safe.id || ("m-" + Math.random().toString(36).slice(2, 9))),
+    nameCs: String(safe.nameCs || "Stroj"),
+    nameEn: String(safe.nameEn || ""),
+    muscleIds: ids,
+    muscleId: ids[0],
+    sets: Math.max(1, Math.round(Number(safe.sets) || 3)),
+    reps: Math.max(1, Math.round(Number(safe.reps) || 10)),
+    weight: Math.max(0, Number(safe.weight) || 0),
+    caution: formattedCaution,
+    noWristStrain: Boolean(safe.noWristStrain),
+    noLowerBackStrain: Boolean(safe.noLowerBackStrain),
+    skippedInWorkout: Boolean(safe.skippedInWorkout),
+    photo: typeof safe.photo === "string" ? safe.photo : "",
+    videoUrl: typeof safe.videoUrl === "string" ? safe.videoUrl : "",
+    videoData: typeof safe.videoData === "string" ? safe.videoData : "",
+    videoName: typeof safe.videoName === "string" ? safe.videoName : ""
+  };
+}
+
+function getMuscle(id) {
+  return MUSCLES.find(m => m.id === id) || { id: "other", cs: "Ostatní", en: "Other", group: "upper", color: "#94a3b8" };
+}
+
+function getMachineMuscles(m) {
+  const ids = Array.isArray(m.muscleIds) && m.muscleIds.length ? m.muscleIds : (m.muscleId ? [m.muscleId] : ["chest"]);
+  return ids.map(getMuscle);
+}
+
 function getMuscleRank(muscleId, focus = "full") {
   const idx = MUSCLE_ORDER.indexOf(muscleId);
   const baseRank = idx === -1 ? MUSCLE_ORDER.length : idx;
   const muscle = getMuscle(muscleId);
 
-  // Při zvoleném zaměření preferujeme partii odpovídající zaměření (stejné pořadí uvnitř skupiny)
   let focusPenalty = 0;
   if (focus === "upper" && muscle.group !== "upper") focusPenalty = 100;
   else if (focus === "lower" && muscle.group !== "lower") focusPenalty = 100;
@@ -1036,21 +1190,12 @@ function getMachineOrderInfo(machine, focus = "full") {
   };
 }
 
-let state = loadState();
-let currentTab = "machines";
-let searchQuery = "";
-let selectedMuscleFilter = "all";
-let filterNoWrist = false;
-let filterNoLowerBack = false;
-let filterOnlySkipped = false;
-let currentPlan = [];
-let todayExcludedIds = new Set();
-
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return cloneDefaults();
     const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return cloneDefaults();
     const machines = Array.isArray(parsed.machines)
       ? parsed.machines.map(normalizeMachine)
       : cloneDefaults().machines;
@@ -1069,6 +1214,16 @@ function loadState() {
   }
 }
 
+let state = loadState();
+let currentTab = "machines";
+let searchQuery = "";
+let selectedMuscleFilter = "all";
+let filterNoWrist = false;
+let filterNoLowerBack = false;
+let filterOnlySkipped = false;
+let currentPlan = [];
+let todayExcludedIds = new Set();
+
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1079,19 +1234,11 @@ function saveState() {
 
 function showToast(msg) {
   const el = document.getElementById("toast");
+  if (!el) return;
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
-}
-
-function getMuscle(id) {
-  return MUSCLES.find(m => m.id === id) || { id: "other", cs: "Ostatní", en: "Other", group: "upper", color: "#94a3b8" };
-}
-
-function getMachineMuscles(m) {
-  const ids = Array.isArray(m.muscleIds) && m.muscleIds.length ? m.muscleIds : (m.muscleId ? [m.muscleId] : ["chest"]);
-  return ids.map(getMuscle);
 }
 
 function formatKg(val) {
@@ -1672,7 +1819,7 @@ function openBackupModal() {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        if (!Array.isArray(parsed.machines)) throw new Error("INVALID");
+        if (!parsed || !Array.isArray(parsed.machines)) throw new Error("INVALID");
         pendingImport = parsed;
         document.getElementById("importSummaryText").textContent =
           `Nalezeno ${parsed.machines.length} strojů a ${(parsed.workouts || []).length} tréninků.`;
@@ -1769,6 +1916,7 @@ function renderMachinesTab() {
       </div>
     ` : filtered.map(m => {
       const muscles = getMachineMuscles(m);
+      const orderInfo = getMachineOrderInfo(m, "full");
       return `
         <div class="card machine-card ${m.skippedInWorkout ? "is-skipped" : ""}">
           <div class="machine-top">
@@ -1779,6 +1927,7 @@ function renderMachinesTab() {
               <h3 class="machine-title" onclick="openMachineDetail('${m.id}')">${escapeHtml(m.nameCs)}</h3>
               ${m.nameEn ? `<div class="machine-en">${escapeHtml(m.nameEn)}</div>` : ""}
               <div class="badges-row">
+                <span class="muscle-tag">#${orderInfo.orderNumber} ${escapeHtml(orderInfo.muscle.cs)}</span>
                 ${muscles.map(mu => `<span class="muscle-tag">${escapeHtml(mu.cs)} · ${escapeHtml(mu.en)}</span>`).join("")}
                 <span class="volume-tag">${formatSetsReps(m.sets, m.reps)}</span>
                 ${renderSafetyBadges(m)}
@@ -1834,7 +1983,6 @@ function renderOverviewTab() {
   } else if (state.overviewSort === "weightAsc") {
     list.sort((a, b) => (Number(a.weight) || 0) - (Number(b.weight) || 0));
   } else if (state.overviewSort === "muscle") {
-    // Řazení podle pevného anatomického pořadí MUSCLE_ORDER (nikoli abecedně přes localeCompare)
     list.sort((a, b) => {
       const infoA = getMachineOrderInfo(a, "full");
       const infoB = getMachineOrderInfo(b, "full");
@@ -1863,7 +2011,7 @@ function renderOverviewTab() {
     <div class="toolbar">
       <div class="search-row">
         <input type="text" id="overviewSearch" placeholder="Filtrovat řádky..." value="${escapeAttr(searchQuery)}" />
-        <select id="overviewSort" style="max-width:175px;">
+        <select id="overviewSort" style="max-width:185px;">
           <option value="name" ${state.overviewSort === "name" ? "selected" : ""}>Název (A–Z)</option>
           <option value="weightDesc" ${state.overviewSort === "weightDesc" ? "selected" : ""}>Váha (nejvyšší)</option>
           <option value="weightAsc" ${state.overviewSort === "weightAsc" ? "selected" : ""}>Váha (nejnižší)</option>
@@ -2044,8 +2192,6 @@ function generatePlan() {
 
   const lastIds = new Set((state.workouts[0]?.exercises || []).map(e => e.machineId));
 
-  // Nejprve řadíme podle anatomického ranku v MUSCLE_ORDER (s ohledem na focus),
-  // teprve jako sekundární kritérium řešíme poslední trénink a náhodu jen v rámci stejné priority.
   pool.sort((a, b) => {
     const rankA = getMachineOrderInfo(a, focus).rank;
     const rankB = getMachineOrderInfo(b, focus).rank;
@@ -2060,7 +2206,6 @@ function generatePlan() {
 
   const selected = pool.slice(0, Math.min(count, pool.length));
 
-  // Finální seřazení návrhu striktně podle pořadí partií
   selected.sort((a, b) => {
     const rankA = getMachineOrderInfo(a, focus).rank;
     const rankB = getMachineOrderInfo(b, focus).rank;
@@ -2178,7 +2323,6 @@ function swapPlanExercise(idx) {
   const targetRank = currentMachine ? getMachineOrderInfo(currentMachine, state.plannerFocus).rank : null;
   const lastIds = new Set((state.workouts[0]?.exercises || []).map(e => e.machineId));
 
-  // Upřednostníme kandidáta se stejným rankem v MUSCLE_ORDER, pak nejbližší rank a nakonec "nebyl naposledy"
   candidates.sort((a, b) => {
     const rankA = getMachineOrderInfo(a, state.plannerFocus).rank;
     const rankB = getMachineOrderInfo(b, state.plannerFocus).rank;
@@ -2201,7 +2345,6 @@ function swapPlanExercise(idx) {
     weight: Number(pick.weight) || 0
   };
 
-  // Udržíme návrh seřazený podle anatomického pořadí partií
   currentPlan.sort((a, b) => {
     const mA = state.machines.find(x => x.id === a.machineId);
     const mB = state.machines.find(x => x.id === b.machineId);
@@ -2212,24 +2355,7 @@ function swapPlanExercise(idx) {
   });
 
   render();
-}
-
-function swapPlanExercise(idx) {
-  const used = new Set(currentPlan.map(x => x.machineId));
-  const pool = state.plannerIncludeSkipped ? state.machines : state.machines.filter(m => !m.skippedInWorkout);
-  const candidates = pool.filter(m => !used.has(m.id));
-  if (!candidates.length) {
-    showToast("Žádný další volný stroj není k dispozici");
-    return;
-  }
-  const pick = candidates[Math.floor(Math.random() * candidates.length)];
-  currentPlan[idx] = {
-    machineId: pick.id,
-    sets: Math.max(1, Math.round(Number(pick.sets) || 3)),
-    reps: Math.max(1, Math.round(Number(pick.reps) || 10)),
-    weight: Number(pick.weight) || 0
-  };
-  render();
+  showToast("Cvik vyměněn");
 }
 
 function savePlanAsWorkout() {
@@ -2380,6 +2506,8 @@ function render() {
   });
 
   const content = document.getElementById("appContent");
+  if (!content) return;
+
   if (currentTab === "machines") {
     content.innerHTML = renderMachinesTab();
     document.getElementById("machineSearch")?.addEventListener("input", (e) => {
