@@ -1983,12 +1983,8 @@ function renderOverviewTab() {
   } else if (state.overviewSort === "weightAsc") {
     list.sort((a, b) => (Number(a.weight) || 0) - (Number(b.weight) || 0));
   } else if (state.overviewSort === "muscle") {
-    list.sort((a, b) => {
-      const infoA = getMachineOrderInfo(a, "full");
-      const infoB = getMachineOrderInfo(b, "full");
-      if (infoA.rank !== infoB.rank) return infoA.rank - infoB.rank;
-      return (a.nameCs || "").localeCompare(b.nameCs || "", "cs");
-    });
+    // Alphabetical sort by first muscle name (CS)
+    list.sort((a, b) => getMachineMuscles(a)[0].cs.localeCompare(getMachineMuscles(b)[0].cs, "cs"));
   } else {
     list.sort((a, b) => (a.nameCs || "").localeCompare(b.nameCs || "", "cs"));
   }
@@ -2015,7 +2011,7 @@ function renderOverviewTab() {
           <option value="name" ${state.overviewSort === "name" ? "selected" : ""}>Název (A–Z)</option>
           <option value="weightDesc" ${state.overviewSort === "weightDesc" ? "selected" : ""}>Váha (nejvyšší)</option>
           <option value="weightAsc" ${state.overviewSort === "weightAsc" ? "selected" : ""}>Váha (nejnižší)</option>
-          <option value="muscle" ${state.overviewSort === "muscle" ? "selected" : ""}>Sval / partie (pořadí)</option>
+          <option value="muscle" ${state.overviewSort === "muscle" ? "selected" : ""}>Sval / partie (A–Z)</option>
         </select>
       </div>
     </div>
@@ -2024,13 +2020,11 @@ function renderOverviewTab() {
       <div class="row-list">
         ${list.map(m => {
           const muscles = getMachineMuscles(m);
-          const orderInfo = getMachineOrderInfo(m, "full");
           const muscleLabel = muscles.map(mu => `${mu.cs} · ${mu.en}`).join(", ");
           return `
             <div class="row-item ${m.skippedInWorkout ? "is-skipped" : ""}">
               <div class="row-left" onclick="openMachineDetail('${m.id}')">
                 <div class="row-name">
-                  <span class="muscle-tag" style="margin-right:6px;">#${orderInfo.orderNumber} ${escapeHtml(orderInfo.muscle.cs)}</span>
                   ${escapeHtml(m.nameCs)}
                   ${m.nameEn ? ` <span style="color:var(--accent);font-weight:500;">(${escapeHtml(m.nameEn)})</span>` : ""}
                   ${m.skippedInWorkout ? ` <span class="skip-tag" style="margin-left:4px;">Vynecháno</span>` : ""}
@@ -2174,7 +2168,7 @@ function renderAnatomyTab() {
 
 function generatePlan() {
   const focus = state.plannerFocus;
-  const count = Number(state.plannerCount) || 4;
+  const count = Math.max(1, Number(state.plannerCount) || 4);
   const baseMachines = state.plannerIncludeSkipped
     ? [...state.machines]
     : state.machines.filter(m => !m.skippedInWorkout);
@@ -2191,21 +2185,65 @@ function generatePlan() {
   if (pool.length === 0) pool = [...baseMachines];
 
   const lastIds = new Set((state.workouts[0]?.exercises || []).map(e => e.machineId));
+  const selected = [];
+  const selectedIds = new Set();
 
-  pool.sort((a, b) => {
-    const rankA = getMachineOrderInfo(a, focus).rank;
-    const rankB = getMachineOrderInfo(b, focus).rank;
-    if (rankA !== rankB) return rankA - rankB;
-
+  // Helper to pick best candidate from a list (prioritize machines NOT in the last workout, then shuffle)
+  const sortCandidates = (items) => [...items].sort((a, b) => {
     const lastA = lastIds.has(a.id) ? 1 : 0;
     const lastB = lastIds.has(b.id) ? 1 : 0;
     if (lastA !== lastB) return lastA - lastB;
-
     return Math.random() - 0.5;
   });
 
-  const selected = pool.slice(0, Math.min(count, pool.length));
+  // 1) Ensure all broad categories present in pool are represented first (lower, upper, core)
+  const groupOrder = focus === "upper"
+    ? ["upper", "core", "lower"]
+    : focus === "lower"
+      ? ["lower", "core", "upper"]
+      : focus === "core"
+        ? ["core", "lower", "upper"]
+        : ["lower", "upper", "core"];
 
+  for (const grp of groupOrder) {
+    if (selected.length >= count) break;
+    const groupCandidates = sortCandidates(
+      pool.filter(m => !selectedIds.has(m.id) && getMachineMuscles(m).some(mu => mu.group === grp))
+    );
+    if (groupCandidates.length > 0) {
+      const pick = groupCandidates[0];
+      selected.push(pick);
+      selectedIds.add(pick.id);
+    }
+  }
+
+  // 2) Then cover each individual muscle category in MUSCLE_ORDER that isn't covered yet
+  for (const muscleId of MUSCLE_ORDER) {
+    if (selected.length >= count) break;
+    const alreadyCovered = selected.some(m => getMachineMuscles(m).some(mu => mu.id === muscleId));
+    if (alreadyCovered) continue;
+
+    const muscleCandidates = sortCandidates(
+      pool.filter(m => !selectedIds.has(m.id) && getMachineMuscles(m).some(mu => mu.id === muscleId))
+    );
+    if (muscleCandidates.length > 0) {
+      const pick = muscleCandidates[0];
+      selected.push(pick);
+      selectedIds.add(pick.id);
+    }
+  }
+
+  // 3) Fill any remaining slots up to requested count
+  if (selected.length < count) {
+    const remaining = sortCandidates(pool.filter(m => !selectedIds.has(m.id)));
+    for (const m of remaining) {
+      if (selected.length >= count) break;
+      selected.push(m);
+      selectedIds.add(m.id);
+    }
+  }
+
+  // Final sort strictly by fixed anatomical MUSCLE_ORDER
   selected.sort((a, b) => {
     const rankA = getMachineOrderInfo(a, focus).rank;
     const rankB = getMachineOrderInfo(b, focus).rank;
